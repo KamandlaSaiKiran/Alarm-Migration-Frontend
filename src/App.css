@@ -1,0 +1,21 @@
+.mappingTable {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+.mappingTable th,
+.mappingTable td {
+  border: 1px solid #ccc;
+  padding: 8px;
+  position: relative;
+}
+
+.resizer {
+  width: 5px;
+  height: 100%;
+  position: absolute;
+  right: 0;
+  top: 0;
+  cursor: col-resize;
+  user-select: none;
+}

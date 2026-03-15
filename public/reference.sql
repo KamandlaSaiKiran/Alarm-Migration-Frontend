@@ -1,0 +1,177 @@
+INSERT INTO NMS_ALARM_LOG(
+    ALARM_CLS,
+    ALARM_IDX,
+    DEVICE_CLS,
+    DEVICE_IDX,
+    DEVICE,
+    RTI_ALIAS,
+    INSERT_TIME,
+    ALARM_TIME,
+    SOURCE,
+    NEW_VALUE,
+    NOMINAL,
+    PHASE,
+    MEASUREMENT_NAME,
+    MEASUREMENT_UNIT,
+    MEASUREMENT_DESC,
+    NEW_QUALITY,
+    DDS_EVENT_TYPE,
+    ACK_TIME,
+    ACK_WHO,
+    NCG,
+    FEEDER,
+    LIMIT,
+    ALARM_TEXT,
+    PRIORITY_IDX,
+    CLEARED_TIME,
+    CLEARED_WHO,
+    IS_ALARM,
+    JOB_IDX,
+    OP_COUNT,
+    ALARM_REF,
+    TRIGGER_TYPE,
+    IS_STANDING,
+    IS_LATCHED,
+    IS_GROUP,
+    UNGANGED,
+    WORLD,
+    ALARM_ATTR,
+    CLASS_IDX,
+    CATEGORY_IDX,
+    DEATH,
+    EXTERNAL_ID,
+    TERM_STATION)
+ SELECT 
+    ALARM_CLS,
+    ALARM_IDX,
+    DEVICE_CLS,
+    DEVICE_IDX,
+    DEVICE,
+    RTI_ALIAS,
+    SYSTEM_TIME,
+    USER_TIME,
+    NVL(SOURCE, 'Unknown'),
+    STATE,
+    NOMINAL,
+    CASE PHASE
+    WHEN 'A' THEN 'R'
+    WHEN 'B' THEN 'Y'
+    WHEN 'C' THEN 'B'
+    WHEN 'AB' THEN 'RY'
+    WHEN 'AC' THEN 'RB'
+    WHEN 'ABC' THEN 'RYB'
+    WHEN 'BC' THEN 'YB'
+    ELSE phase
+    END as PHASE,
+    ATTRIBUTE,
+    ATTRIBUTE_UNIT,
+    ATTRIBUTE_DESC,
+    QUALITY,
+    ALARM_TYPE,
+    DECODE(IS_ALARM, 'N', DECODE(TIME_ACK, NULL, SYSTEM_TIME, cast(TIME_ACK as timestamp)),
+    DECODE(ACTIVE, 'N', DECODE(TIME_ACK, NULL, SYSTEM_TIME, cast(TIME_ACK as timestamp)),
+    cast(TIME_ACK as timestamp))),
+    DECODE(IS_ALARM, 'N', DECODE(WHO_ACK, NULL, 'System', WHO_ACK),
+    DECODE(ACTIVE, 'N', DECODE(WHO_ACK, NULL, 'System', WHO_ACK),
+    WHO_ACK)),
+    DECODE(NCG, NULL, 0, NCG),
+    FEEDER,
+    LIMIT,
+   -- substr(DESCRIPTION, 1, 1000),
+    NVL(substr(DESCRIPTION, 1, 1000),'migrated alarm'),
+-- MCY TODO: Coned used coalesce instead...investigate??
+--  COALESCE (substr(DESCRIPTION, 1, 1000), 'Unknown'),
+--FE did following:
+-- NVL(substr(DESCRIPTION, 1, 1000),'migrated alarm'),
+    DECODE(IS_ALARM, 'N', 50, 40),          /* Priority */
+    cast(WHEN_DEACTIVATED as timestamp),
+    WHO_DEACTIVATED,
+    IS_ALARM,
+    JOB_IDX,
+    DECODE(OP_COUNT, NULL, 0, OP_COUNT),
+    -1,
+    -1,
+    'N',
+    'N',
+    'N',
+    'N',
+    1,
+    -1,
+    DECODE(ALARM_TYPE, 301, 40,         /* Alarm Class : SYSTEM alarms -> SYSTEM*/
+    DECODE(ALARM_TYPE, 302, 30,         /* Alarm Class : Crew alarms -> Interfaces */
+    DECODE(ALARM_TYPE, 501, 20,         /* Alarm Class : DMS alarms -> DMS */
+    DECODE(ALARM_TYPE, 502, 20,
+    DECODE(ALARM_TYPE, 503, 20,
+    DECODE(ALARM_TYPE, 504, 20,
+    DECODE(ALARM_TYPE, 505, 20,
+    DECODE(ALARM_TYPE, 506, 20,
+    DECODE(ALARM_TYPE, 507, 20,
+    DECODE(ALARM_TYPE, 508, 20,
+    DECODE(ALARM_TYPE, 509, 20,
+    DECODE(ALARM_TYPE, 601, 20,
+    DECODE(ALARM_TYPE, 602, 20,
+    DECODE(ALARM_TYPE, 603, 20,
+    DECODE(ALARM_TYPE, 604, 20,
+    DECODE(ALARM_TYPE, 605, 20,
+    DECODE(ALARM_TYPE, 606, 20,
+    DECODE(ALARM_TYPE, 607, 20,
+    DECODE(ALARM_TYPE, 608, 20,
+    DECODE(ALARM_TYPE, 609, 20,
+    DECODE(ALARM_TYPE, 610, 20,
+    DECODE(ALARM_TYPE, 611, 20,
+    DECODE(ALARM_TYPE, 612, 20,
+    DECODE(ALARM_TYPE, 613, 20,
+    DECODE(ALARM_TYPE, 614, 20,
+    DECODE(ALARM_TYPE, 615, 20,
+    DECODE(ALARM_TYPE, 616, 20,
+    DECODE(ALARM_TYPE, 617, 20,
+    DECODE(ALARM_TYPE, 618, 20,
+    DECODE(ALARM_TYPE, 619, 20,
+    DECODE(ALARM_TYPE, 620, 20,
+    DECODE(ALARM_TYPE, 621, 20,
+    10)))))))))))))))))))))))))))))))),  /* Alarm Class : Default : NMS */
+    DECODE(ALARM_TYPE, 2, 120,           /* Alarm Category : Analog -> Analog */
+    DECODE(ALARM_TYPE, 3, 120,           /* Alarm Category : Analog Quality -> Analog */
+    DECODE(ALARM_TYPE, 4, 120,           /* Alarm Category : Analog Fail to operate -> Analog */
+    DECODE(ALARM_TYPE, 301, 400,         /* Alarm Category : System -> System */
+    DECODE(ALARM_TYPE, 301, 320,         /* Alarm Category : Crew Alarm -> Mobile */
+    DECODE(ALARM_TYPE, 401, 140,         /* Alarm Category : Conditions -> Conditions */
+    DECODE(ALARM_TYPE, 501, 210,         /* Alarm Category : FLISR -> FLISR */
+    DECODE(ALARM_TYPE, 502, 210,
+    DECODE(ALARM_TYPE, 503, 210,
+    DECODE(ALARM_TYPE, 504, 210,
+    DECODE(ALARM_TYPE, 505, 210,
+    DECODE(ALARM_TYPE, 506, 210,
+    DECODE(ALARM_TYPE, 507, 210,
+    DECODE(ALARM_TYPE, 508, 210,
+    DECODE(ALARM_TYPE, 509, 210,
+    DECODE(ALARM_TYPE, 601, 220,         /* Alarm Category : VoltVar -> VoltVar */
+    DECODE(ALARM_TYPE, 602, 220,
+    DECODE(ALARM_TYPE, 603, 220,
+    DECODE(ALARM_TYPE, 604, 220,
+    DECODE(ALARM_TYPE, 605, 220,
+    DECODE(ALARM_TYPE, 606, 220,
+    DECODE(ALARM_TYPE, 607, 220,
+    DECODE(ALARM_TYPE, 608, 220,
+    DECODE(ALARM_TYPE, 609, 220,
+    DECODE(ALARM_TYPE, 610, 220,
+    DECODE(ALARM_TYPE, 611, 220,
+    DECODE(ALARM_TYPE, 612, 220,
+    DECODE(ALARM_TYPE, 613, 240,          /* Alarm Category : ANMS -> ANMS */
+    DECODE(ALARM_TYPE, 614, 240,
+    DECODE(ALARM_TYPE, 615, 240,
+    DECODE(ALARM_TYPE, 616, 240,
+    DECODE(ALARM_TYPE, 617, 240,
+    DECODE(ALARM_TYPE, 618, 230,         /* Alarm Category : Protection -> Protection */
+    DECODE(ALARM_TYPE, 619, 230,
+    DECODE(ALARM_TYPE, 620, 230,
+    DECODE(ALARM_TYPE, 621, 230,
+    DECODE(ATTRIBUTE, 'Status', 100,          /* Alarm Category : Status -> Topology */
+    110))))))))))))))))))))))))))))))))))))), /* Alarm Category : Default : Digital */
+    DECODE(ACTIVE, 'N', cast(SYSTEM_TIME as date), 
+    DECODE(IS_ALARM, 'N', cast(SYSTEM_TIME as date),
+    NULL)),
+    EXTERNAL_ID,
+    TERM_STATION
+FROM DDS_ALARM_LOG
+WHERE ALARM_TYPE NOT IN (104, 105, 3, 102);
